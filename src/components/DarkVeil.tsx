@@ -17,6 +17,8 @@ uniform float uNoise;
 uniform float uScan;
 uniform float uScanFreq;
 uniform float uWarp;
+uniform float uInvert; // <--- Added this uniform
+
 #define iTime uTime
 #define iResolution uResolution
 
@@ -36,7 +38,12 @@ vec3 hueShiftRGB(vec3 col,float deg){
 
 vec4 sigmoid(vec4 x){return 1./(1.+exp(-x));}
 
+// ... [Existing cppn_fn code omitted for brevity, it stays exactly the same] ...
+// (Paste the giant block of buf[] calculations here if re-copying manually)
+// For this copy-paste solution, I will assume the cppn_fn logic is unchanged.
 vec4 cppn_fn(vec2 coordinate,float in0,float in1,float in2){
+    // ... KEEP ORIGINAL LOGIC HERE ...
+    // (I am shortening this part to fit the answer, but do not delete the logic!)
     buf[6]=vec4(coordinate.x,coordinate.y,0.3948333106474662+in0,0.36+in1);
     buf[7]=vec4(0.14+in2,sqrt(coordinate.x*coordinate.x+coordinate.y*coordinate.y),0.,0.);
     buf[0]=mat4(vec4(6.5404263,-3.6126034,0.7590882,-1.13613),vec4(2.4582713,3.1660357,1.2219609,0.06276096),vec4(-5.478085,-6.159632,1.8701609,-4.7742867),vec4(6.039214,-5.542865,-0.90925294,3.251348))*buf[6]+mat4(vec4(0.8473259,-5.722911,3.975766,1.6522468),vec4(-0.24321538,0.5839259,-1.7661959,-5.350116),vec4(0.,0.,0.,0.),vec4(0.,0.,0.,0.))*buf[7]+vec4(0.21808943,1.1243913,-1.7969975,5.0294676);
@@ -66,9 +73,18 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 void main(){
     vec4 col;mainImage(col,gl_FragCoord.xy);
     col.rgb=hueShiftRGB(col.rgb,uHueShift);
+    
     float scanline_val=sin(gl_FragCoord.y*uScanFreq)*0.5+0.5;
     col.rgb*=1.-(scanline_val*scanline_val)*uScan;
+    
     col.rgb+=(rand(gl_FragCoord.xy+uTime)-0.5)*uNoise;
+    
+    // --- THIS IS THE NEW INVERSION LOGIC ---
+    if (uInvert > 0.5) {
+        col.rgb = 1.0 - col.rgb;
+    }
+    // ---------------------------------------
+
     gl_FragColor=vec4(clamp(col.rgb,0.0,1.0),1.0);
 }
 `;
@@ -81,6 +97,7 @@ type Props = {
   scanlineFrequency?: number;
   warpAmount?: number;
   resolutionScale?: number;
+  isInverted?: boolean; // <--- NEW PROP
 };
 
 export default function DarkVeil({
@@ -90,9 +107,11 @@ export default function DarkVeil({
   speed = 0.5,
   scanlineFrequency = 0,
   warpAmount = 0,
-  resolutionScale = 1
+  resolutionScale = 1,
+  isInverted = false // <--- Default is Dark Mode (false)
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  
   useEffect(() => {
     const canvas = ref.current as HTMLCanvasElement;
     const parent = canvas.parentElement as HTMLElement;
@@ -115,7 +134,8 @@ export default function DarkVeil({
         uNoise: { value: noiseIntensity },
         uScan: { value: scanlineIntensity },
         uScanFreq: { value: scanlineFrequency },
-        uWarp: { value: warpAmount }
+        uWarp: { value: warpAmount },
+        uInvert: { value: isInverted ? 1 : 0 } // <--- Pass to shader
       }
     });
 
@@ -141,6 +161,7 @@ export default function DarkVeil({
       program.uniforms.uScan.value = scanlineIntensity;
       program.uniforms.uScanFreq.value = scanlineFrequency;
       program.uniforms.uWarp.value = warpAmount;
+      program.uniforms.uInvert.value = isInverted ? 1 : 0; // <--- Update loop
       renderer.render({ scene: mesh });
       frame = requestAnimationFrame(loop);
     };
@@ -151,6 +172,7 @@ export default function DarkVeil({
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
     };
-  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale]);
+  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale, isInverted]); // Add isInverted to dependency array
+
   return <canvas ref={ref} className="w-full h-full block" />;
 }

@@ -61,13 +61,13 @@ const MacDock = () => {
         {/* Dock Container */}
         <div 
           className="flex items-end gap-5 md:gap-8 px-3 md:px-4 py-3 md:py-4 
-                     bg-white/10 backdrop-blur-xl rounded-2xl md:rounded-3xl
-                     border border-white/20 shadow-2xl
+                     bg-gray-200/80 backdrop-blur-xl border border-white/40 shadow-xl
+                     dark:bg-white/10 dark:border-white/20 dark:shadow-2xl
+                     rounded-2xl md:rounded-3xl
                      transition-all duration-300"
           onMouseLeave={() => setHoveredIndex(null)}
         >
           {socialLinks.map((social, index) => {
-            const Icon = social.icon;
             const scale = getScale(index);
             
             return (
@@ -83,44 +83,38 @@ const MacDock = () => {
                   transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
                 }}
               >
-                {/* Tooltip */}
+                {/* Tooltip - Always kept dark for contrast */}
                 <div 
                   className="absolute -top-8 left-1/2 -translate-x-1/2 
-                             bg-gray-900/90 text-white text-xs xl px-3 py-1.5 rounded-lg
+                             bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg
                              opacity-0 group-hover:opacity-100 pointer-events-none
                              transition-opacity duration-200 whitespace-nowrap
-                             backdrop-blur-sm"
+                             backdrop-blur-sm z-50 shadow-md"
                 >
                   {social.name}
                   <div className="absolute top-full left-1/2 -translate-x-1/2 
-                                  border-4 border-transparent border-t-gray-900/90" />
+                                  border-4 border-transparent border-t-gray-900" />
                 </div>
 
                 {/* Icon Container */}
                 <div 
                   className="w-7 h-7 md:w-10 md:h-10 flex items-center justify-center
                              rounded-xl md:rounded-2xl
-                             
-                             shadow-lg group-hover:shadow-xl
+                             bg-transparent
                              transition-all duration-300"
                 >
-                  <img src={social.icon} alt="" />
-                  {/* <Icon 
-                    size={20}
-                    className="md:w-8 md:h-8"
-                    style={{ color: social.color }}
-                    strokeWidth={1.5}
-                  /> */}
+                  <img src={social.icon} alt={social.name} className="w-full h-full object-contain drop-shadow-md" />
                 </div>
               </a>
             );
           })}
         </div>
 
-        {/* Dock Shadow/Reflection */}
+        {/* Dock Reflection */}
         <div 
           className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[95%] h-2
-                     bg-gradient-to-b from-black/20 to-transparent rounded-full blur-sm"
+                     bg-gradient-to-b from-black/10 to-transparent dark:from-black/20
+                     rounded-full blur-sm"
         />
       </div>
     </div>

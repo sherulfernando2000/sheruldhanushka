@@ -8,57 +8,33 @@ import Services from "./components/Services.jsx"
 import Contact from "./components/Contact.jsx"
 import Blog from "./components/Blog.jsx"
 import Footer from "./components/Footer.jsx"
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import ThemeToggle from "./components/handmade/ThemeToggle.jsx"
 import { useEffect } from "react"
-
-// import WorkExperience from "./components/WorkExperience"
-// import MacDoc from "./components/handmade/MacDoc.jsx"
-// import DarkVeil from './components/DarkVeil';
-// import carlImg from "./assets/carl.jpeg"
-// import { HERO } from "./constants"
-// import { FaGithub, FaLinkedin, FaTwitter, FaInstagram } from "react-icons/fa";
-// import { MdEmail } from "react-icons/md";
-
-
 
 
 const App = () => {
 
   return (
-    <div className="relative h-full overflow-y-auto antialiased font-cormorant">
-      {/* <div className="fixed inset-0 bg-fixed bg-cover bg-center bg-img"></div> */}
-      <div class="snowflakes" aria-hidden="true">
+    <div className="relative h-full overflow-y-auto antialiased font-cormorant transition-colors duration-300 bg-gray-50 text-gray-900 dark:bg-black dark:text-white">
+      
+      {/* 3. Add the Toggle Button */}
+      <ThemeToggle />
 
-        <div class="snowflake">
-          ❅
-        </div>
-        <div class="snowflake">
-          ❅
-        </div>
-        <div class="snowflake">
-          ❆
-        </div>
-        <div class="snowflake">
-          ❄
-        </div>
-        <div class="snowflake">
-          ❅
-        </div>
-        <div class="snowflake">
-          ❆
-        </div>
-        <div class="snowflake">
-          ❄
-        </div>
-        <div class="snowflake">
-          ❅
-        </div>
-        
+      {/* 4. SNOWFLAKE FIX: 
+          Added 'text-blue-200 dark:text-white' so snow is visible in light mode */}
+      <div className="snowflakes text-black dark:text-white" aria-hidden="true">
+        <div className="snowflake text-black dark:text-white">❅</div>
+        <div className="snowflake text-black dark:text-white">❅</div>
+        <div className="snowflake text-black dark:text-white">❆</div>
+        <div className="snowflake text-black dark:text-white">❄</div>
+        <div className="snowflake text-black dark:text-white">❅</div>
+        <div className="snowflake text-black dark:text-white">❆</div>
+        <div className="snowflake text-black dark:text-white">❄</div>
+        <div className="snowflake text-black dark:text-white">❅</div>
       </div>
 
       <div className="relative z-20 flex flex-col items-center p-0 space-y-8 container mx-auto">
-        {/* Hero Section with Background */}
+        {/* Hero Section */}
         <Hero />
       </div>
 
@@ -71,7 +47,6 @@ const App = () => {
         <Skills />
         <Blog />
         <Contact />
-        {/* <WorkExperience /> */}
       </div>
       <Footer />
     </div>
